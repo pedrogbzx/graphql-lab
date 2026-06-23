@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CampusHub - Portal Estudiantil</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family: Inter, Arial, sans-serif;
+    background: radial-gradient(circle at top,#1e3a8a,#020617);
+    color:#fff;
+    min-height:100vh;
+}
+
+.navbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:24px 48px;
+    border-bottom:1px solid rgba(255,255,255,.1);
+}
+
+.logo{
+    font-size:24px;
+    font-weight:bold;
+    color:#60a5fa;
+}
+
+.container{
+    max-width:1200px;
+    margin:60px auto;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:32px;
+    padding:0 20px;
+}
+
+.card{
+    background:rgba(15,23,42,.85);
+    backdrop-filter:blur(10px);
+    border:1px solid rgba(96,165,250,.2);
+    border-radius:20px;
+    padding:32px;
+}
+
+h1{
+    font-size:42px;
+    margin-bottom:15px;
+}
+
+p{
+    color:#94a3b8;
+    line-height:1.6;
+}
+
+label{
+    display:block;
+    margin-top:15px;
+    margin-bottom:5px;
+}
+
+input{
+    width:100%;
+    padding:14px;
+    border-radius:10px;
+    border:1px solid #334155;
+    background:#0f172a;
+    color:white;
+}
+
+button{
+    width:100%;
+    margin-top:20px;
+    padding:14px;
+    border:none;
+    border-radius:10px;
+    background:#2563eb;
+    color:white;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+button:hover{
+    background:#1d4ed8;
+}
+
+pre{
+    margin-top:15px;
+    background:#020617;
+    border:1px solid #1e293b;
+    border-radius:12px;
+    padding:20px;
+    color:#22c55e;
+    overflow-x:auto;
+}
+
+.hint{
+    margin-top:15px;
+    font-size:13px;
+    color:#60a5fa;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="navbar">
+    <div class="logo">🎓 CampusHub</div>
+    <div>Portal Estudiantil</div>
+</div>
+
+<div class="container">
+
+
+<div class="card">
+    <h1>Iniciar Sesión</h1>
+
+    <p>
+        Accede a tus cursos, calificaciones y recursos académicos.
+    </p>
+
+    <label>Usuario</label>
+    <input id="username" placeholder="Usuario">
+
+    <label>Contraseña</label>
+    <input id="password" type="password" placeholder="Contraseña">
+
+    <button onclick="loadProfile()">
+        Ingresar
+    </button>
+
+    <p class="hint">
+        Usuario demo: estudiante / estudiante123
+    </p>
+</div>
+
+<div class="card">
+    <h2>Mi Perfil</h2>
+
+    <pre id="result">
+
+
+Inicia sesión para visualizar tu información. </pre> </div>
+
+</div>
+
+<script>
+
+async function loadProfile(){
+
+    const username=document.getElementById("username").value;
+    const password=document.getElementById("password").value;
+
+    if(username!=="estudiante" || password!=="estudiante123"){
+        document.getElementById("result").textContent=
+        "Credenciales inválidas";
+        return;
+    }
+
+    const query=`
+    query {
+      getUser(id:"2"){
+        id
+        name
+        email
+        role
+        profile{
+          fullName
+          department
+        }
+      }
+    }
+    `;
+
+    const response=await fetch("/graphql",{
+        method:"POST",
+        headers:{
+            "Content-Type":"application/json"
+        },
+        body:JSON.stringify({query})
+    });
+
+    const data=await response.json();
+
+    document.getElementById("result").textContent=
+    JSON.stringify(data.data.getUser,null,2);
+}
+
+</script>
+
+</body>
+</html>
